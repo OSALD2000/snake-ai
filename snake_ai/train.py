@@ -37,7 +37,8 @@ def main():
         scores.append(run_game(agent, args.seed + episode, epsilon=epsilon, learn=True))
     agent.save(args.model)
 
-    seeds = range(args.seed + 100_000, args.seed + 100_000 + args.eval_games)
+    evaluation_start = args.seed + max(100_000, args.episodes)
+    seeds = range(evaluation_start, evaluation_start + args.eval_games)
     learned = [run_game(agent, seed) for seed in seeds]
     random_scores = [run_game(agent, seed, epsilon=1.0) for seed in seeds]
     print(f"Last 100 training games: {sum(scores[-100:]) / len(scores[-100:]):.2f} apples/game")

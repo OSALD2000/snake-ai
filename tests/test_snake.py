@@ -1,11 +1,13 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 from snake_ai.agent import QNetwork
 from snake_ai.game import SnakeGame
-from snake_ai.train import run_game
+from snake_ai.train import main, run_game
 
 
 class SnakeGameTests(unittest.TestCase):
@@ -77,6 +79,25 @@ class QNetworkTests(unittest.TestCase):
     def test_game_run_is_repeatable(self):
         agent = QNetwork(seed=3)
         self.assertEqual(run_game(agent, seed=5), run_game(agent, seed=5))
+
+
+class TrainingTests(unittest.TestCase):
+    def test_long_training_uses_distinct_evaluation_seeds(self):
+        evaluation_seeds = []
+
+        def play(agent, seed, epsilon=0.0, learn=False):
+            if not learn:
+                evaluation_seeds.append(seed)
+            return 0
+
+        args = ["train", "--episodes", "100001", "--eval-games", "2"]
+        with patch("sys.argv", args), patch("snake_ai.train.run_game", play), \
+                patch.object(QNetwork, "save"), redirect_stdout(io.StringIO()):
+            main()
+
+        self.assertTrue(all(seed >= 100001 for seed in evaluation_seeds))
+        self.assertEqual(len(set(evaluation_seeds)), 2)
+        self.assertEqual(evaluation_seeds[:2], evaluation_seeds[2:])
 
 
 if __name__ == "__main__":
