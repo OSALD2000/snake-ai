@@ -23,3 +23,14 @@ class GameBoundaryTests(unittest.TestCase):
         self.assertEqual(game.state()[0], 1.0)
         _, reward, done = game.step(0)
         self.assertEqual((reward, done, game.body), (-10.0, True, before))
+
+    def test_reset_after_collision(self):
+        game = SnakeGame(size=4)
+        game.step(0)
+        game.step(0)
+        self.assertTrue(game.done)
+        state = game.reset()
+        self.assertEqual((game.body, game.direction, game.score, game.done),
+                         ([(2, 2), (1, 2)], 1, 0, False))
+        self.assertEqual(state, game.state())
+        self.assertNotIn(game.food, game.body)
