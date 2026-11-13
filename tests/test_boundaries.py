@@ -34,3 +34,12 @@ class GameBoundaryTests(unittest.TestCase):
                          ([(2, 2), (1, 2)], 1, 0, False))
         self.assertEqual(state, game.state())
         self.assertNotIn(game.food, game.body)
+
+    def test_invalid_action_does_not_change_game(self):
+        game = SnakeGame()
+        before = game.body[:], game.food, game.direction, game.random.getstate()
+        for action in (-1, 3):
+            with self.assertRaisesRegex(ValueError, "action"):
+                game.step(action)
+        self.assertEqual((game.body, game.food, game.direction, game.random.getstate()),
+                         before)
