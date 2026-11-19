@@ -27,3 +27,10 @@ class ModelContractTests(unittest.TestCase):
             restored = QNetwork.load(path)
         self.assertEqual(len(restored.first), 3)
         self.assertEqual(restored.values(state), network.values(state))
+
+    def test_nonterminal_target_includes_next_value(self):
+        network = QNetwork()
+        network.second_bias = [0.0, 0.0, 4.0]
+        state = (0.0,) * 11
+        network.learn(state, 0, 1.0, state, done=False, rate=0.1, discount=0.5)
+        self.assertAlmostEqual(network.values(state)[0], 0.3)
