@@ -34,3 +34,9 @@ class ModelContractTests(unittest.TestCase):
         state = (0.0,) * 11
         network.learn(state, 0, 1.0, state, done=False, rate=0.1, discount=0.5)
         self.assertAlmostEqual(network.values(state)[0], 0.3)
+
+    def test_large_terminal_reward_clips_error(self):
+        network = QNetwork()
+        state = (0.0,) * 11
+        network.learn(state, 0, 1000.0, state, done=True, rate=0.1)
+        self.assertEqual(network.values(state)[0], 1.0)
