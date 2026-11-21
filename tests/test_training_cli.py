@@ -1,0 +1,23 @@
+import io
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from snake_ai.agent import QNetwork
+from snake_ai.train import main, run_game
+
+
+class TrainingCliTests(unittest.TestCase):
+
+    def test_training_saves_a_loadable_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "small.json"
+            args = ["train", "--episodes", "2", "--eval-games", "2", "--model", str(model)]
+            output = io.StringIO()
+            with patch("sys.argv", args), redirect_stdout(output):
+                main()
+            self.assertEqual(len(QNetwork.load(model).values((0.0,) * 11)), 3)
+            self.assertIn("Trained agent:", output.getvalue())
+            self.assertIn("Random actions:", output.getvalue())
