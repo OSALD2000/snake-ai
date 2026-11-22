@@ -21,3 +21,11 @@ class TrainingCliTests(unittest.TestCase):
             self.assertEqual(len(QNetwork.load(model).values((0.0,) * 11)), 3)
             self.assertIn("Trained agent:", output.getvalue())
             self.assertIn("Random actions:", output.getvalue())
+
+    def test_cli_rejects_zero_training_episodes(self):
+        error = io.StringIO()
+        with patch("sys.argv", ["train", "--episodes", "0"]), redirect_stderr(error):
+            with self.assertRaises(SystemExit) as failure:
+                main()
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn("must be positive", error.getvalue())
