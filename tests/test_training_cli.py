@@ -29,3 +29,9 @@ class TrainingCliTests(unittest.TestCase):
                 main()
         self.assertEqual(failure.exception.code, 2)
         self.assertIn("must be positive", error.getvalue())
+
+    def test_move_cap_marks_final_learning_update_terminal(self):
+        agent = QNetwork()
+        with patch.object(agent, "act", return_value=0), patch.object(agent, "learn") as learn:
+            run_game(agent, seed=5, learn=True, max_steps=2)
+        self.assertEqual([call.args[-1] for call in learn.call_args_list], [False, True])
