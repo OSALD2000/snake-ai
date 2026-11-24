@@ -35,3 +35,9 @@ class TrainingCliTests(unittest.TestCase):
         with patch.object(agent, "act", return_value=0), patch.object(agent, "learn") as learn:
             run_game(agent, seed=5, learn=True, max_steps=2)
         self.assertEqual([call.args[-1] for call in learn.call_args_list], [False, True])
+
+    def test_evaluation_does_not_update_weights(self):
+        agent = QNetwork(seed=7)
+        with patch.object(agent, "learn", wraps=agent.learn) as learn:
+            run_game(agent, seed=12)
+        learn.assert_not_called()
